@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Abbey road</title>
+<meta name="claude:search" content="A playable turn-based RPG in a medieval fantasy world, drawn in retro pixel art. The player starts with one hero, learns to fight in a tutorial, meets the party in story scenes and wins twenty story battles in four areas, then sixteen in a kingdom of Greek myths and twenty-four in a circus world of sweets and playing cards and forty in and above the clouds, and finds most of its more than fifty characters in a gacha called The Seers Vision. It has a battle map, party editing, status sheets, boss fights with phases and save codes. In the style of 2D-HD and older Final Fantasy games.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Barlow+Semi+Condensed:wght@500;600;700&family=Jersey+15&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home">
+  <canvas id="mash" width="400" height="225" aria-hidden="true"></canvas>
+  <div id="trio" role="img" aria-label="Liliana, Alta and Folio"></div>
+  <nav>
+    <h1>Abbey road</h1>
+    <button id="homeGo">Adventure!</button>
+    <button id="homeFiles">Save files</button>
+    <button id="homeSettings">Settings</button>
+    <button id="homeExit">Exit game</button>
+    <p id="homeNote"></p>
+  </nav>
+</main>
+<main id="bye" hidden><h1>See you on Abbey road</h1><p>Your progress is saved. You can close this tab now.</p><button id="byeBack">Back to the game</button></main>
+<main id="map" hidden>
+  <header>
+    <h1>Abbey road</h1>
+    <span id="where" role="status"></span>
+    <span id="level"></span>
+    <span class="played">Playtime <span class="clock"></span></span>
+    <div class="tools"><button id="mapSeer" hidden></button><button id="mapFate" hidden></button><button id="mapGuild" hidden></button><button id="mapGates" hidden></button><button id="mapParty">Characters</button><button id="mapInv">Inventory</button><button id="mapSettings">Settings</button><button id="mapHome">Home</button></div>
+  </header>
+  <div id="story"><div id="world"><div id="mapTabs" role="tablist"></div><div id="areas"></div></div><article id="fight" class="sheet" aria-live="polite"></article></div>
+</main>
+<main id="select" class="many" hidden>
+  <header>
+    <h1 id="selectTitle">Characters</h1>
+    <span id="count" role="status"></span>
+    <div class="tools"><button id="partyEdit">Edit party</button><button id="partyDone" class="go">Back</button></div>
+  </header>
+  <canvas id="camp" width="400" height="92" role="img" aria-label="Your party"></canvas>
+  <div id="pickers">
+    <div id="roster"></div>
+    <section id="picks" hidden><ul id="slots" aria-label="Your party"></ul><div id="filters"></div></section>
+    <article id="detail" class="sheet"></article>
+  </div>
+</main>
+<main id="seer" hidden>
+  <canvas id="orb" width="400" height="225" aria-hidden="true"></canvas>
+  <header>
+    <h1>The Seers Vision</h1>
+    <span id="seerTickets" role="status"></span>
+    <ul id="seerGems" aria-label="Power gems"></ul>
+    <div class="tools"><button id="seerShop"><b></b>Shop</button><button id="seerSkip" hidden>Skip</button><button id="seerBack">Back</button></div>
+  </header>
+  <div id="seerMenus" role="group" aria-label="Banners"><div class="drop" id="dropPerm"><button class="open" aria-expanded="false"></button><div class="list" hidden></div></div><div class="drop" id="dropEvent"><button class="open" aria-expanded="false"></button><div class="list" hidden></div></div></div>
+  <div id="seerAsk">
+    <div id="seerTitle"><small></small><h2></h2><span></span></div>
+    <div id="seerGos"><button id="seerGo">Use 1 ticket</button><button id="seerTen">Use 10 tickets</button></div>
+    <p id="seerNote"></p>
+    <ul id="seerPool" aria-label="Characters that can appear"></ul>
+  </div>
+  <article id="seerCard" aria-live="polite" hidden></article>
+</main>
+
+<main id="guild" hidden>
+  <header>
+    <h1>Guild boost</h1>
+    <span id="guildLevel"></span>
+    <div class="tools"><button id="guildBack" class="go">Back</button></div>
+  </header>
+  <div id="guildTabs" role="group" aria-label="Power trees"></div>
+  <div id="treeBox"><div id="tree"><canvas width="380" height="316"></canvas></div></div>
+  <aside id="guildSide"><section id="nodeInfo" aria-live="polite"></section><section id="guildSum"></section><section id="guildSteps"></section></aside>
+</main>
+
+<main id="gates" hidden>
+  <header>
+    <h1>Gates of Time</h1>
+    <div id="gateFloors" role="group" aria-label="Floor" hidden></div>
+    <span id="gateKeys" role="status"></span>
+    <div class="tools"><button id="gatesBack">Back</button></div>
+  </header>
+  <div id="gateView"><canvas width="400" height="225" role="img" aria-label="Five gates in front of a clock as big as the sky"></canvas></div>
+  <section id="gateAsk"><p id="gateSum"></p><button id="gateGo" class="go">Open a gate</button><p id="gateNote" aria-live="polite"></p></section>
+  <aside id="gateList"><h2>Where the keys are</h2><ul></ul><div id="gateWho" hidden></div></aside>
+</main>
+
+<main id="shogun" hidden>
+  <canvas id="shoView" width="800" height="450" role="img" aria-label="Raiden Rei on the summit, in purple rain"></canvas>
+  <header>
+    <h1>Challenging the shogun</h1>
+    <div class="tools"><button id="shoBack">Back</button></div>
+  </header>
+  <section id="shoHer"></section>
+  <aside id="shoLadder" aria-label="Rewards"></aside>
+  <section id="shoAsk"><div id="shoTeam"></div><div class="row"><button id="shoParty">Edit party</button><button id="shoGo">Challenge her</button></div></section>
+</main>
+
+<main id="fates" hidden>
+  <canvas id="heaven" width="400" height="225" role="img" aria-label="The Will above the clouds, with red threads tied to the stars"></canvas>
+  <header>
+    <h1>Fates will</h1>
+    <span id="fateTickets" role="status"></span>
+    <div class="tools"><button id="fateSkip" hidden>Skip</button><button id="fateBack">Back</button></div>
+  </header>
+  <section id="fateOdds" aria-label="Chances"></section>
+  <section id="fateSets" aria-label="Equipment that can appear"><h2>Fifteen sets</h2><div role="group" aria-label="Sets"></div><ul></ul></section>
+  <div id="fateAsk">
+    <div><button id="fateGo">Pull 1</button><button id="fateTen">Pull 10</button><button id="fateThirty">Pull 30</button></div>
+    <p id="fateNote"></p>
+  </div>
+  <article id="fateCard" aria-live="polite" hidden></article>
+</main>
+<main id="game" hidden>
+  <header>
+    <h1 id="progress"></h1>
+    <div class="tools">
+      <button class="repeat" hidden>Auto-repeat</button>
+      <button id="auto" aria-pressed="false">Auto</button>
+      <button id="speed">Speed 1×</button>
+      <button id="statusBtn">Status</button>
+      <button id="leave">Leave</button>
+    </div>
+  </header>
+  <div id="place"><span></span><button id="skip">Skip scene</button></div>
+  <ol id="order" aria-label="Turn order"></ol>
+  <section id="stage">
+    <canvas id="scene" width="400" height="225" aria-hidden="true"></canvas>
+    <div id="units"></div>
+    <div id="floats" aria-hidden="true"></div>
+    <div id="banner" role="status"></div>
+    <div id="cutin" aria-hidden="true"><canvas width="40" height="26"></canvas><strong></strong></div>
+    <div id="intro" hidden><canvas width="60" height="56"></canvas><div><strong></strong><span></span></div></div>
+    <div id="total" aria-hidden="true"><small>Total damage</small><b></b></div>
+    <div id="fade" aria-hidden="true"><span></span></div>
+    <div id="boss" hidden><div class="who"></div><span class="bar ehp"><i></i><b></b></span><span class="bar tough"><i></i></span><span class="bar cata"><i></i></span><span class="fx"></span><div class="run" hidden></div></div>
+  </section>
+  <div id="coach" role="status" hidden></div>
+  <button id="talk" aria-live="polite"><canvas width="38" height="38"></canvas><span class="say"><strong></strong><span class="line"></span></span><i aria-hidden="true"></i></button>
+  <section id="panel">
+    <div id="party"></div>
+    <div id="command">
+      <div id="acts"></div>
+      <div id="sp" aria-live="polite"></div>
+      <p id="info"></p>
+    </div>
+  </section>
+  <details id="logBox"><summary>Battle log</summary><ol id="log"></ol></details>
+</main>
+<dialog id="status" aria-label="Status">
+  <div class="bar2"><div id="tabs"></div><button id="statusClose">Close</button></div>
+  <article id="sheet" class="sheet"></article>
+</dialog>
+<div id="guide" hidden><div id="guideLight"></div><div id="guideBox"><button id="guideLine" aria-live="polite"><canvas width="76" height="76"></canvas><span class="say"><strong></strong><span class="line"></span><b class="gain"></b><b class="todo"></b></span><i aria-hidden="true"></i></button><button id="guideSkip">Skip talking</button></div></div>
+<dialog id="result" aria-label="Result"></dialog>
+<dialog id="keyAsk" aria-labelledby="keyTitle">
+  <h2 id="keyTitle">Key challenges make old friends stronger</h2>
+  <p>Each of the four key challenges has a group of characters that learns from it. The first win makes their basic attacks, skills and ultimates <b>stronger for good</b>.</p>
+  <div id="keyShow"></div>
+  <h3>Who learns where</h3>
+  <ul id="keyList"></ul>
+  <div class="tools"><button id="keyGo" class="go">Show me the challenges</button></div>
+</dialog>
+<dialog id="armAsk" aria-labelledby="armTitle">
+  <h2 id="armTitle">Every character has a weapon now</h2>
+  <p>All five gates are open, and whatever was waiting behind them has found its owner. A weapon adds <b>HP, ATK and DEF</b>, and the one stat its owner can use the most. It counts before everything else, so equipment and buffs make it stronger too.</p>
+  <ul id="armShow"></ul>
+  <p>All weapons begin at level 1 of 20. What levels them up is waiting in act 6.</p>
+  <p>And there is somebody to try them on: the first three challenges now have a second difficulty, <b>EX2</b>.</p>
+  <div class="tools"><button id="armGo" class="go">Show me the characters</button></div>
+</dialog>
+<dialog id="oreAsk" aria-labelledby="oreTitle">
+  <h2 id="oreTitle">Ore makes weapons stronger</h2>
+  <p>That blue rock from the bottom of the sea is <b>ore</b>. With it, every weapon can be levelled up, all the way to <b>level 20</b>. There it’s worth five times its HP, ATK and DEF, and about three times its special stat.</p>
+  <div id="oreShow"></div>
+  <p>Every battle of act 6 brings some, and the later ones bring a lot more. All thirty together are enough for about 20 weapons at level 20. You have <b id="oreHave"></b> now: open a character and look below their weapon.</p>
+  <div class="tools"><button id="oreGo" class="go">Show me the characters</button></div>
+</dialog>
+<dialog id="rareAsk" aria-labelledby="rareTitle">
+  <h2 id="rareTitle">Weapons can go up to level 40 now</h2>
+  <p>From battle 171 on, there is <b>rare ore</b> beside the blue one. It takes a weapon from <b>level 20 to 40</b>, and every one of those levels is worth as much as the ones before.</p>
+  <div id="rareShow"></div>
+  <p>The thirty battles of Yamato bring enough blue ore for another 20 weapons at level 20, and enough rare ore to take 20 of them up to level 40.</p>
+  <div class="tools"><button id="rareGo" class="go">Show me the characters</button></div>
+</dialog>
+<dialog id="epicAsk" aria-labelledby="epicTitle">
+  <h2 id="epicTitle">Weapons can go up to level 60 now</h2>
+  <p>The dungeons at level 105 hold <b>epic ore</b>. It takes a weapon from <b>level 40 to 60</b>, and every one of those levels is worth as much as the ones before.</p>
+  <div id="epicShow"></div>
+  <p>You have <b id="epicHave"></b>. One weapon needs 2,100 of it for all twenty levels, and every win at level 105 brings 300 more.</p>
+  <div class="tools"><button id="epicGo" class="go">Show me the characters</button></div>
+</dialog>
+<dialog id="legendAsk" aria-labelledby="legendTitle">
+  <h2 id="legendTitle">Weapons can go up to level 100 now</h2>
+  <p>You have your first <b>legendary ore</b>. It takes a weapon from <b>level 60 to 100</b>, and every one of those levels is worth as much as the ones before.</p>
+  <div id="legendShow"></div>
+  <p>You have <b id="legendHave"></b>, and one weapon needs 5,200 for all forty levels. From now on you can also <b>synthesize</b>: two ores become one of the next rarity, all the way up to legendary ore. The shogun pays with it too, and dismantled EX 2 and EX 3 equipment always leaves some behind.</p>
+  <div class="tools"><button id="legendGo" class="go">Show me synthesizing</button></div>
+</dialog>
+<dialog id="fuseAsk" aria-labelledby="fuseTitle">
+  <header><h2 id="fuseTitle">Synthesizing</h2><button id="fuseClose">Close</button></header>
+  <p>Two ores become one of the next rarity. There is no way back.</p>
+  <ul id="fuseList"></ul>
+</dialog>
+<dialog id="deepAsk" aria-labelledby="deepTitle">
+  <h2 id="deepTitle">The dungeons are open</h2>
+  <ul id="deepRow" aria-hidden="true"></ul>
+  <p>There is one dungeon for each element. Two waves of enemies are waiting in each, and then a big boss.</p>
+  <ul id="deepList"></ul>
+  <div class="tools"><button id="deepGo" class="go">Show me the dungeons</button></div>
+</dialog>
+<dialog id="next" aria-labelledby="nextTitle">
+  <h2 id="nextTitle">Act one is complete</h2>
+  <p>The void is quiet, but there is still plenty to do.</p>
+  <ul></ul>
+  <p class="soon">The second act is open. A land has appeared out of nothing, and it isn’t friendly.</p>
+  <div class="tools"><button id="nextGo" class="go">Continue</button></div>
+</dialog>
+<dialog id="thalAsk" aria-labelledby="thalTitle">
+  <h2 id="thalTitle">Welcome to the Thal Kingdom</h2>
+  <p>Act 2 has its own look: golden colours and Greek patterns. Would you like to use it? You can switch at any time in the settings.</p>
+  <div class="tools"><button id="thalNo">Keep the regular look</button><button id="thalYes">Use the Thal look</button></div>
+</dialog>
+<dialog id="gear" aria-label="Equipment">
+  <header><div><small>Equipment</small><h2></h2></div><button id="gearClose">Back</button></header>
+  <section id="gearLeft">
+    <div id="gearSlots" role="tablist"></div>
+    <ul id="gearList"></ul>
+    <div id="gearBar"><select id="gearSet" aria-label="Set"></select><select id="gearSort" aria-label="Order"><option value="stars">Rarity</option><option value="fresh">Newest</option><option value="set">Set</option><option value="main">Main stat</option></select><span>Bag: <b id="gearCount" role="status"></b></span><button id="gearMany">Dismantle many</button></div>
+  </section>
+  <section id="gearMid"><div id="gearShow"></div><div id="gearStats"></div></section>
+  <article id="gearInfo"></article>
+  <p id="gearGot" role="status" hidden></p>
+</dialog>
+<dialog id="shop" aria-labelledby="shopTitle">
+  <header><h2 id="shopTitle">The Seer’s shop</h2><span id="shopRed"></span><button id="shopClose">Close</button></header>
+  <p id="shopSays" role="status"></p>
+  <ul id="shopList"></ul>
+</dialog>
+<dialog id="inv" aria-labelledby="invTitle">
+  <header><h2 id="invTitle">Inventory</h2><button id="invClose">Close</button></header>
+  <div id="invList"></div>
+  <article id="invInfo" role="status"></article>
+</dialog>
+<dialog id="boxAsk" aria-labelledby="boxTitle">
+  <header><img id="boxPic" alt=""><div><h2 id="boxTitle"></h2><p id="boxLeft"></p></div></header>
+  <div id="boxBody"></div>
+  <div class="tools"><button id="boxNo"></button><button id="boxGo" class="go"></button></div>
+</dialog>
+<dialog id="bin" aria-labelledby="binTitle">
+  <h2 id="binTitle">Dismantle many pieces</h2>
+  <p>Pick a level. Everything of that level and below goes.</p>
+  <div id="binTiers" role="group" aria-label="Highest level to dismantle"></div>
+  <p id="binText" role="status"></p>
+  <div class="tools"><button id="binNo">Keep everything</button><button id="binGo" class="go"></button></div>
+</dialog>
+<dialog id="settings" aria-label="Settings">
+  <h2>Settings</h2>
+  <div id="opts">
+    <div><span>Full screen<small id="fullNote"></small></span><button id="optFull" aria-pressed="false">Off</button></div>
+    <div><span>Battle speed</span><div id="optSpeed" role="group" aria-label="Battle speed"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="3">3×</button></div></div>
+    <div><label for="opt-music">Music</label><div class="vol"><input id="opt-music" type="range" min="0" max="100" step="5"><output></output></div></div>
+    <div><label for="opt-sounds">Sound effects<small>Voices and The Seers Vision.</small></label><div class="vol"><input id="opt-sounds" type="range" min="0" max="100" step="5"><output></output></div></div>
+    <div><span>Auto battle<small>Your party fights by itself.</small></span><button id="optAuto" aria-pressed="false">Off</button></div>
+    <div><span>Auto-repeat dungeons and hunts<small>The stage starts again 3 seconds after it ends.</small></span><button id="optRepeat" aria-pressed="false">Off</button></div>
+    <div><span>Show story text at once</span><button id="optText" aria-pressed="false">Off</button></div>
+    <div><span>Battle map<small>A list, one long road, or a map of the world.</small></span><div id="optMap" role="group" aria-label="Battle map"><button data-v="areas">Areas</button><button data-v="road">Long road</button><button data-v="world">Adventure map</button></div></div>
+    <div><span>The Seers Vision<small id="seerLookNote"></small></span><div id="optSeer" role="group" aria-label="Look of The Seers Vision"><button data-v="cloak"></button><button data-v="true"></button><button data-v="ace"></button></div></div>
+    <div id="styleRow"><span>Interface style<small id="styleNote"></small></span><div id="optStyle" role="group" aria-label="Interface style"><button data-v="regular">Regular</button><button data-v="thal">Thal</button><button data-v="joyworld">Joyworld</button><button data-v="aeria">Aeria</button><button data-v="past">Distant past</button><button data-v="modern">Modern</button><button data-v="pyre">Pyre</button><button data-v="void">Void</button><button data-v="truth">Truth</button></div></div>
+    <div><span>Playtime<small>Counts while the game is open and visible.</small></span><span class="clock"></span></div>
+    <div><span>Progress<small>Saves by itself in this browser.</small></span><div><button id="filesBtn">Save files</button><button id="saveBtn">Save code</button><button id="resetBtn">Reset</button></div></div>
+  </div>
+  <div class="tools"><button id="settingsClose" class="go">Close</button></div>
+</dialog>
+<dialog id="files" aria-label="Save files">
+  <h2>Save files</h2>
+  <ul id="fileList"></ul>
+  <div class="tools"><button id="filesClose">Close</button></div>
+</dialog>
+<dialog id="saves">
+  <h2>Save</h2>
+  <p>Your progress saves by itself in this browser. To move it to another browser or keep a backup, copy this code. To load one, paste it here.</p>
+  <textarea id="code" rows="4" aria-label="Save code" spellcheck="false"></textarea>
+  <p id="saveMsg" role="status"></p>
+  <div class="tools"><button id="loadCode">Load code</button><button id="copyCode">Copy code</button><button id="savesClose" class="go">Close</button></div>
+</dialog>
+<dialog id="reset"><h2></h2><p></p><div class="tools"></div></dialog>
+<script src="engine.js"></script>
+<script src="heroes.js"></script>
+<script src="passives.js"></script>
+<script src="thal.js"></script>
+<script src="trick.js"></script>
+<script src="tinker.js"></script>
+<script src="ember.js"></script>
+<script src="echo.js"></script>
+<script src="dragon.js"></script>
+<script src="will.js"></script>
+<script src="skyfolk.js"></script>
+<script src="crowns.js"></script><script src="chronos.js"></script><script src="sea.js"></script><script src="yamato.js"></script><script src="hearts.js"></script><script src="holiday.js"></script><script src="gates.js"></script><script src="weapons.js"></script>
+<script src="forms.js"></script>
+<script src="gear.js"></script><script src="guild.js"></script>
+<script src="story.js"></script>
+<script src="script.js"></script>
+<script src="script2.js"></script>
+<script src="script3.js"></script>
+<script src="script4.js"></script>
+<script src="script5.js"></script>
+<script src="script6.js"></script>
+<script src="script7.js"></script>
+<script src="script8.js"></script><script src="script9.js"></script><script src="script10.js"></script><script src="script11.js"></script><script src="script12.js"></script><script src="script13.js"></script><script src="script14.js"></script><script src="script15.js"></script><script src="script16.js"></script>
+<script src="data.js"></script>
+<script src="heroes-art.js"></script>
+<script src="enemies-art.js"></script>
+<script src="thal-art.js"></script>
+<script src="trick-art.js"></script>
+<script src="tinker-art.js"></script>
+<script src="npc-art.js"></script>
+<script src="ember-art.js"></script>
+<script src="joy-art.js"></script>
+<script src="will-art.js"></script>
+<script src="skyfolk-art.js"></script>
+<script src="forms-art.js"></script>
+<script src="sky-art.js"></script><script src="past-art.js"></script>
+<script src="crowns-art.js"></script><script src="chronos-art.js"></script><script src="sea-art.js"></script><script src="yamato-art.js"></script><script src="hearts-art.js"></script><script src="holiday-art.js"></script><script src="dungeon-art.js"></script>
+<script src="sprites.js"></script>
+<script src="icons.js"></script><script src="fate-gear.js"></script><script src="old-gear.js"></script><script src="weapons-art.js"></script>
+<script src="moves.js"></script>
+<script src="thal-moves.js"></script>
+<script src="trick-moves.js"></script>
+<script src="tinker-moves.js"></script>
+<script src="foe-moves.js"></script>
+<script src="ex-moves.js"></script>
+<script src="joy-moves.js"></script>
+<script src="sky-moves.js"></script>
+<script src="will-moves.js"></script>
+<script src="skyfolk-moves.js"></script>
+<script src="forms-moves.js"></script><script src="past-moves.js"></script><script src="dungeon-moves.js"></script>
+<script src="crowns-moves.js"></script><script src="chronos-moves.js"></script><script src="sea-moves.js"></script><script src="yamato-moves.js"></script><script src="hearts-moves.js"></script>
+<script src="duel-moves.js"></script><script src="holiday-moves.js"></script>
+<script src="scenes.js"></script><script src="past-scenes.js"></script><script src="dungeon-scenes.js"></script><script src="gates-scenes.js"></script><script src="sea-scenes.js"></script><script src="yamato-scenes.js"></script><script src="holiday-scenes.js"></script><script src="shogun.js"></script>
+<script src="trail.js"></script><script src="world.js"></script>
+<script src="seer.js"></script>
+<script src="seer-ace.js"></script><script src="seer-cuts.js"></script><script src="seer-cuts2.js"></script><script src="seer-cuts3.js"></script><script src="seer-cuts4.js"></script><script src="seer-cuts5.js"></script><script src="fate-cuts.js"></script><script src="fate-cuts2.js"></script><script src="fates.js"></script><script src="tree.js"></script><script src="power.js"></script><script src="lessons.js"></script>
+<script src="sound.js"></script>
+<script src="aeria.js"></script>
+<script src="past.js"></script>
+<script src="modern.js"></script>
+<script src="duels.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
